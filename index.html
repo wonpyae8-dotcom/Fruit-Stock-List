@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Stock · Updatable List</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f8f9ff 0%, #eef1fa 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .app-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.6);
+            padding: 2rem 2rem 2.5rem;
+            transition: all 0.3s;
+        }
+        /* login screen */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+        .login-screen h1 {
+            font-weight: 600;
+            font-size: 2.2rem;
+            color: #1e2b3c;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .login-screen h1 i {
+            color: #2e7d32;
+            font-size: 2.2rem;
+        }
+        .login-sub {
+            color: #4b5e6e;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            border-bottom: 2px dashed #b9c7d9;
+            padding-bottom: 0.9rem;
+            width: 100%;
+            max-width: 360px;
+        }
+        .login-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 12px 28px rgba(0, 20, 30, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            color: #1f3a4b;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 1.5px solid #dbe2eb;
+            border-radius: 2rem;
+            font-size: 1rem;
+            transition: 0.2s;
+            background: #fbfdff;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12);
+        }
+        .btn-login {
+            background: #1e3b2c;
+            color: white;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.9rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.05rem;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 18px -6px #1e3b2c60;
+        }
+        .btn-login:hover {
+            background: #143023;
+            transform: scale(1.01);
+        }
+        .login-hint {
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: #6b7f8e;
+            background: #eef4f0;
+            padding: 0.7rem;
+            border-radius: 1.2rem;
+        }
+        .login-hint i {
+            margin-right: 0.3rem;
+            color: #2e7d32;
+        }
+        /* main stock screen (hidden initially) */
+        .stock-screen {
+            display: none;
+            flex-direction: column;
+        }
+        .header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .header-bar h2 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: #1e2b3c;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .header-bar h2 i {
+            color: #2e7d32;
+        }
+        .btn-logout {
+            background: transparent;
+            border: 1.5px solid #b0c4d9;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            color: #1f3a4b;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+        .btn-logout:hover {
+            background: #fff1f0;
+            border-color: #c94b4b;
+            color: #b33a3a;
+        }
+        .add-form {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 1.2rem;
+            margin-bottom: 2.2rem;
+            box-shadow: 0 6px 18px rgba(0, 20, 20, 0.06);
+            border: 1px solid #e3eaf1;
+        }
+        .form-field {
+            flex: 1 1 160px;
+            min-width: 0;
+        }
+        .form-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4f6b7a;
+            margin-bottom: 0.4rem;
+        }
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #d9e1ea;
+            border-radius: 1.5rem;
+            font-size: 0.95rem;
+            background: #fbfdff;
+            transition: 0.15s;
+        }
+        .form-field input:focus, .form-field select:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+        .btn-add {
+            background: #2e7d32;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.8rem 1.8rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 8px 18px -6px #2e7d3280;
+            white-space: nowrap;
+        }
+        .btn-add:hover {
+            background: #1f5f24;
+            transform: translateY(-2px);
+        }
+        .table-wrapper {
+            background: white;
+            border-radius: 2rem;
+            padding: 0.2rem;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e3eaf1;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 2rem;
+            overflow: hidden;
+            min-width: 650px;
+        }
+        th {
+            background: #e9f2ec;
+            color: #1e3b2c;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 1.1rem 1rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+        td {
+            padding: 1rem 1rem;
+            border-bottom: 1px solid #eef2f6;
+            color: #1e2b3c;
+            font-weight: 500;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .quantity-badge {
+            display: inline-block;
+            background: #f0f7f2;
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e3b2c;
+        }
+        .unit-label {
+            background: #dee7f0;
+            border-radius: 1rem;
+            padding: 0.25rem 0.9rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c4b5e;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: inline-block;
+        }
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: #b33a3a;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            border-radius: 1.5rem;
+            transition: 0.15s;
+        }
+        .btn-delete:hover {
+            background: #ffe6e6;
+            color: #8f1f1f;
+        }
+        .empty-row td {
+            text-align: center;
+            padding: 2.5rem;
+            color: #8b9eaa;
+            font-style: italic;
+        }
+        .footer-note {
+            margin-top: 1.5rem;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #95aebd;
+        }
+        .error-msg {
+            color: #c0392b;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            min-height: 1.2rem;
+        }
+        @media (max-width: 650px) {
+            .app-container { padding: 1.5rem 1rem; }
+            .add-form { flex-direction: column; align-items: stretch; }
+            .btn-add { justify-content: center; }
+            .header-bar h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- LOGIN SCREEN -->
+        <div class="login-screen" id="loginScreen">
+            <h1>
+                <i class="fas fa-apple-alt"></i> FruitStock
+            </h1>
+            <div class="login-sub">sign in to manage inventory</div>
+            <div class="login-card">
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="loginUser" placeholder="e.g. admin" value="admin" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="loginPass" placeholder="••••••" value="fruit123">
+                </div>
+                <button class="btn-login" id="loginBtn">
+                    <i class="fas fa-arrow-right-to-bracket"></i> Login
+                </button>
+                <div class="error-msg" id="loginError"></div>
+                <div class="login-hint">
+                    <i class="fas fa-circle-info"></i> Demo: admin / fruit123
+                </div>
+            </div>
+        </div>
+
+        <!-- STOCK MANAGEMENT SCREEN (hidden) -->
+        <div class="stock-screen" id="stockScreen">
+            <div class="header-bar">
+                <h2>
+                    <i class="fas fa-boxes"></i> Fruit Stock
+                </h2>
+                <button class="btn-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <!-- add fruit form -->
+            <div class="add-form">
+                <div class="form-field">
+                    <label><i class="fas fa-tag"></i> Fruit name</label>
+                    <input type="text" id="fruitName" placeholder="e.g. Apple" autocomplete="off">
+                </div>
+                <div class="form-field">
+                    <label><i class="fas fa-calendar"></i> Date</label>
+                    <input type="date" id="fruitDate">
+                </div>
+                <div class="form-field">
+                    <label><i class="fas fa-weight-scale"></i> Quantity</label>
+                    <input type="number" id="fruitQty" placeholder="0" min="0" step="0.01" value="1">
+                </div>
+                <div class="form-field">
+                    <label><i class="fas fa-ruler"></i> Unit</label>
+                    <select id="fruitUnit">
+                        <option value="ctn">ctn (carton)</option>
+                        <option value="pcs">pcs (pieces)</option>
+                        <option value="kg">kg (kilograms)</option>
+                        <option value="half ctn">half ctn</option>
+                    </select>
+                </div>
+                <button class="btn-add" id="addBtn">
+                    <i class="fas fa-plus-circle"></i> Add
+                </button>
+            </div>
+
+            <!-- stock table -->
+            <div class="table-wrapper">
+                <table id="stockTable">
+                    <thead>
+                        <tr>
+                            <th>Fruit</th>
+                            <th>Date</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th style="width: 70px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- dynamic rows will appear here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="footer-note">
+                <i class="fas fa-rotate-left"></i> updates instantly
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- AUTHENTICATION ----------
+            const USERS = {
+                admin: 'fruit123',
+                user: 'stock2024'
+            };
+
+            // DOM elements
+            const loginScreen = document.getElementById('loginScreen');
+            const stockScreen = document.getElementById('stockScreen');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const loginUser = document.getElementById('loginUser');
+            const loginPass = document.getElementById('loginPass');
+            const loginError = document.getElementById('loginError');
+
+            // ---------- STOCK STATE ----------
+            // Default initial stock (editable, stored in memory)
+            let stockItems = [
+                { id: 's1', name: 'Apple', date: '2025-03-10', quantity: 12, unit: 'ctn' },
+                { id: 's2', name: 'Banana', date: '2025-03-12', quantity: 8.5, unit: 'kg' },
+                { id: 's3', name: 'Orange', date: '2025-03-09', quantity: 24, unit: 'pcs' },
+                { id: 's4', name: 'Mango', date: '2025-03-14', quantity: 5, unit: 'half ctn' },
+                { id: 's5', name: 'Grapes', date: '2025-03-11', quantity: 6.25, unit: 'kg' }
+            ];
+
+            // Helper: generate unique ID
+            function generateId() {
+                return 'id-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+            }
+
+            // ---------- RENDER TABLE ----------
+            function renderStockTable() {
+                const tbody = document.getElementById('tableBody');
+                if (!tbody) return;
+                if (stockItems.length === 0) {
+                    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><i class="fas fa-box-open"></i> No fruit stock yet. Add some!</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                stockItems.forEach(item => {
+                    const quantityFormatted = Number.isInteger(item.quantity) ? item.quantity : item.quantity.toFixed(2);
+                    html += `<tr>
+                        <td><i class="fas fa-lemon" style="color:#2e7d32; margin-right:8px;"></i>${escapeHtml(item.name)}</td>
+                        <td>${formatDate(item.date)}</td>
+                        <td><span class="quantity-badge">${quantityFormatted}</span></td>
+                        <td><span class="unit-label">${escapeHtml(item.unit)}</span></td>
+                        <td>
+                            <button class="btn-delete" data-id="${item.id}" title="Delete row"><i class="fas fa-trash-can"></i></button>
+                        </td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+
+                // Attach delete event listeners to all delete buttons
+                document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = btn.getAttribute('data-id');
+                        deleteStockItem(id);
+                    });
+                });
+            }
+
+            // Simple escape to prevent XSS (just for cleanliness)
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Format date as YYYY-MM-DD (already stored that way, but make it readable)
+            function formatDate(dateStr) {
+                if (!dateStr) return '—';
+                try {
+                    const parts = dateStr.split('-');
+                    if (parts.length === 3) {
+                        return `${parts[0]}-${parts[1]}-${parts[2]}`;
+                    }
+                } catch (e) {}
+                return dateStr;
+            }
+
+            // ---------- DELETE ITEM ----------
+            function deleteStockItem(id) {
+                stockItems = stockItems.filter(item => item.id !== id);
+                renderStockTable();
+            }
+
+            // ---------- ADD NEW ITEM ----------
+            function addStockItem() {
+                const nameInput = document.getElementById('fruitName');
+                const dateInput = document.getElementById('fruitDate');
+                const qtyInput = document.getElementById('fruitQty');
+                const unitSelect = document.getElementById('fruitUnit');
+
+                const name = nameInput.value.trim();
+                const date = dateInput.value;
+                const quantity = parseFloat(qtyInput.value);
+                const unit = unitSelect.value;
+
+                // Validation
+                if (!name) {
+                    alert('Please enter a fruit name.');
+                    nameInput.focus();
+                    return;
+                }
+                if (!date) {
+                    alert('Please select a date.');
+                    dateInput.focus();
+                    return;
+                }
+                if (isNaN(quantity) || quantity <= 0) {
+                    alert('Quantity must be a positive number.');
+                    qtyInput.focus();
+                    return;
+                }
+
+                // Create new item
+                const newItem = {
+                    id: generateId(),
+                    name: name,
+                    date: date,
+                    quantity: quantity,
+                    unit: unit
+                };
+
+                stockItems.push(newItem);
+                renderStockTable();
+
+                // Clear form (keep unit, set default quantity 1, date remains maybe blank)
+                nameInput.value = '';
+                dateInput.value = '';
+                qtyInput.value = '1';
+                unitSelect.value = 'ctn'; // default
+                nameInput.focus();
+            }
+
+            // ---------- LOGIN / LOGOUT ----------
+            function performLogin() {
+                const username = loginUser.value.trim();
+                const password = loginPass.value;
+
+                if (!username || !password) {
+                    loginError.textContent = 'Please enter both username and password.';
+                    return;
+                }
+
+                if (USERS[username] && USERS[username] === password) {
+                    // success
+                    loginError.textContent = '';
+                    // switch screens
+                    loginScreen.style.display = 'none';
+                    stockScreen.style.display = 'flex';
+                    // load stock table
+                    renderStockTable();
+                    // set default date field to today
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('fruitDate').value = today;
+                } else {
+                    loginError.textContent = 'Invalid username or password. Try admin / fruit123';
+                }
+            }
+
+            function performLogout() {
+                // hide stock screen, show login
+                stockScreen.style.display = 'none';
+                loginScreen.style.display = 'flex';
+                // clear login fields (optional, keep prefilled for convenience)
+                loginUser.value = 'admin';
+                loginPass.value = 'fruit123';
+                loginError.textContent = '';
+                // reset the table data? we keep stockItems as is (persistent during session)
+                // but we can re-render when login again.
+                // Also clear any leftover.
+                document.getElementById('fruitName').value = '';
+                document.getElementById('fruitQty').value = '1';
+                document.getElementById('fruitUnit').value = 'ctn';
+            }
+
+            // ---------- INITIAL SETUP ----------
+            function init() {
+                // Set today's date as default for add form (will be set again on login)
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('fruitDate').value = today;
+
+                // Login button event
+                loginBtn.addEventListener('click', performLogin);
+
+                // Logout button event
+                logoutBtn.addEventListener('click', performLogout);
+
+                // Add button event
+                const addBtn = document.getElementById('addBtn');
+                addBtn.addEventListener('click', addStockItem);
+
+                // Allow pressing Enter in login fields to trigger login
+                [loginUser, loginPass].forEach(input => {
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            performLogin();
+                        }
+                    });
+                });
+
+                // Pressing enter in add form fields? We could but not necessary.
+                // But we can also make the add button work with enter inside form fields.
+                const formInputs = ['fruitName', 'fruitDate', 'fruitQty', 'fruitUnit'];
+                formInputs.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('keypress', (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                addStockItem();
+                            }
+                        });
+                    }
+                });
+
+                // Make sure login screen visible, stock hidden
+                loginScreen.style.display = 'flex';
+                stockScreen.style.display = 'none';
+                // Prefill login hint
+                loginUser.value = 'admin';
+                loginPass.value = 'fruit123';
+            }
+
+            // Start the app
+            init();
+        })();
+    </script>
+</body>
+</html>
